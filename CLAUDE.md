@@ -45,6 +45,8 @@ The developer is learning Spring Boot and preparing for interviews. Claude acts 
 - `spring.datasource.password` is hard-coded in `application.properties`. Move it to an environment variable (e.g. `${DB_PASSWORD}`); planned properly for Day 15, but should be done earlier.
 - `ResourceNotFoundException` currently produces HTTP 500 → becomes 404 with the global exception handler on Day 4.
 - Controllers take entities directly as `@RequestBody` → replaced with DTOs on Day 4.
+- `Product.category` uses `FetchType.EAGER` (chosen on Day 3 to keep entity JSON serialization simple) → switch to `LAZY` on Day 4 once responses use DTOs.
+- `Product.sku` has no `@NotBlank` (DB blocks NULL but not "") → add with Day 4 validation.
 
 ## Progress log
 - **Day 1** — Done. Project generated, MySQL connected, pushed to GitHub.
@@ -55,4 +57,8 @@ The developer is learning Spring Boot and preparing for interviews. Claude acts 
     - Full Postman run not yet confirmed, incl. what `GET /api/categories/{id}` returns after delete (expected 500 until Day 4's global handler).
     - Day 2 interview questions (10, on layers, DI, PUT vs PATCH, `@PathVariable`/`@RequestBody`, 204, JPA annotations, `Optional`, `RuntimeException`) not yet answered.
     - Rename `getAllCategory()` → `getAllCategories()` in `CategoryController`.
-- **Day 3** — Next: Product Management (`@ManyToOne` to Category).
+- **Day 3** — Code complete (2026-12-14), all 5 Product endpoints tested in Postman by the developer. `Product` entity (`name`, unique `sku`, `description`, `price` BigDecimal(10,2), `@ManyToOne(EAGER)` + `@JoinColumn(category_id, nullable=false)`), `ProductRepository`, `ProductService` (injects `CategoryService` and resolves the category by id on create/update), `ProductController` at `/api/products`.
+  - Concepts covered: foreign keys and why the FK lives on the "many" side, `@ManyToOne` / `@JoinColumn`, `@Column` vs `@JoinColumn`, `@NotNull`/`@NotBlank` (Java) vs `nullable=false` (DB), BigDecimal for money, SKU, EAGER vs LAZY + N+1, service→service dependency (DRY), `findBy...` naming reserved for repositories.
+  - Mistakes made & learned from: missing `@Entity`; `@NotBlank` on BigDecimal; `@UuidGenerator` on SKU; `@Column` on a relationship; `@DeleteMapping("/id")` without braces (compiles but breaks the route).
+  - **Left open:** Day 3 interview questions not yet answered; optional `resolveCategory` helper in `ProductService`; unused `lombok.Setter` import in `ProductService`.
+- **Day 4** — Next: Validation & Exception Handling (DTOs, global handler, switch Product.category to LAZY).
