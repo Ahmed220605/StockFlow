@@ -7,7 +7,7 @@ A backend REST API for businesses to manage products, categories, suppliers, war
 - Spring Boot **4.1.3** (note: the original plan said Spring Boot 3; the generated project uses 4)
 - Spring Web MVC, Spring Data JPA, Bean Validation, Lombok, DevTools
 - MySQL 8 — database `stockflow_db` on localhost:3306
-- Base package: `com.stockflow.stockflow` with sub-packages `controller`, `service`, `repository`, `entity`, `dto`, `exception`, `config`
+- Base package: `com.stockflow.stockflow` with sub-packages `controller`, `service`, `repository`, `entity`, `dto`, `mapper`, `exception`, `config`
 - GitHub: https://github.com/Ahmed220605/StockFlow (branch `main`)
 
 ## How Claude must work in this project (teaching mode)
@@ -43,10 +43,10 @@ The developer is learning Spring Boot and preparing for interviews. Claude acts 
 
 ## Known issues to fix later
 - `spring.datasource.password` is hard-coded in `application.properties`. Move it to an environment variable (e.g. `${DB_PASSWORD}`); planned properly for Day 15, but should be done earlier.
-- `ResourceNotFoundException` currently produces HTTP 500 → becomes 404 with the global exception handler on Day 4.
-- Controllers take entities directly as `@RequestBody` → replaced with DTOs on Day 4.
-- `Product.category` uses `FetchType.EAGER` (chosen on Day 3 to keep entity JSON serialization simple) → switch to `LAZY` on Day 4 once responses use DTOs.
-- `Product.sku` has no `@NotBlank` (DB blocks NULL but not "") → add with Day 4 validation.
+
+- `GET /api/products` has an N+1 query problem (LAZY category read in `ProductMapper.toResponse`) → fix with `JOIN FETCH` on Day 13.
+- Malformed JSON in a request body falls into the catch-all handler (500) → should be 400 (`HttpMessageNotReadableException`).
+- Deleting a category that still has products fails on the foreign key (500) → should be 409.
 
 ## Progress log
 - **Day 1** — Done. Project generated, MySQL connected, pushed to GitHub.
@@ -56,9 +56,13 @@ The developer is learning Spring Boot and preparing for interviews. Claude acts 
   - **Left open (pick up before Day 3):**
     - Full Postman run not yet confirmed, incl. what `GET /api/categories/{id}` returns after delete (expected 500 until Day 4's global handler).
     - Day 2 interview questions (10, on layers, DI, PUT vs PATCH, `@PathVariable`/`@RequestBody`, 204, JPA annotations, `Optional`, `RuntimeException`) not yet answered.
-    - Rename `getAllCategory()` → `getAllCategories()` in `CategoryController`.
 - **Day 3** — Code complete (2026-12-14), all 5 Product endpoints tested in Postman by the developer. `Product` entity (`name`, unique `sku`, `description`, `price` BigDecimal(10,2), `@ManyToOne(EAGER)` + `@JoinColumn(category_id, nullable=false)`), `ProductRepository`, `ProductService` (injects `CategoryService` and resolves the category by id on create/update), `ProductController` at `/api/products`.
   - Concepts covered: foreign keys and why the FK lives on the "many" side, `@ManyToOne` / `@JoinColumn`, `@Column` vs `@JoinColumn`, `@NotNull`/`@NotBlank` (Java) vs `nullable=false` (DB), BigDecimal for money, SKU, EAGER vs LAZY + N+1, service→service dependency (DRY), `findBy...` naming reserved for repositories.
   - Mistakes made & learned from: missing `@Entity`; `@NotBlank` on BigDecimal; `@UuidGenerator` on SKU; `@Column` on a relationship; `@DeleteMapping("/id")` without braces (compiles but breaks the route).
   - **Left open:** Day 3 interview questions not yet answered; optional `resolveCategory` helper in `ProductService`; unused `lombok.Setter` import in `ProductService`.
-- **Day 4** — Next: Validation & Exception Handling (DTOs, global handler, switch Product.category to LAZY).
+- **Day 4** — Code complete (2026-12-16). Request/response DTOs (Lombok classes; developer chose these over records), `CategoryMapper` / `ProductMapper` (`@Component`, never touch the DB), `Product.category` switched to LAZY, Bean Validation on request DTOs + `@Valid`, `DuplicateResourceException`, `GlobalExceptionHandler` (404, 400 + fieldErrors, 409, 405, 500), `ErrorResponse`, generic `ApiResponse<T>` for successes (DELETE stays 204 with no body).
+  - Two-method design in services: `findXById` returns the entity (for services), `getXById` returns the DTO (for controllers).
+  - Mistakes made & learned from: entity inside a DTO; `@Max` on a String (checks value, not length); `@NotBlank` on non-String fields (use `@NotNull`); wrong `ErrorResponse` import; inverted guard clause in `updateProduct`; `existsByName` on update (clashes with itself); `existBy...` typo that stops startup; body status different from the real HTTP status.
+  - Teaching note: small pieces with one file or method at a time work much better than a full step at once.
+  - **Left open:** Day 4 interview questions; optional `updateEntity` in both mappers.
+- **Day 5** — Next: Supplier Management.

@@ -1,7 +1,10 @@
 package com.stockflow.stockflow.controller;
 
-import com.stockflow.stockflow.entity.Category;
+import com.stockflow.stockflow.dto.ApiResponse;
+import com.stockflow.stockflow.dto.CategoryRequest;
+import com.stockflow.stockflow.dto.CategoryResponse;
 import com.stockflow.stockflow.service.CategoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,21 +20,21 @@ public class CategoryController {
 
 
     @PostMapping
-    public ResponseEntity<Category> createCategory(@RequestBody Category category){
-        return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.createCategory(category));
+    public ResponseEntity<ApiResponse<CategoryResponse>> createCategory(@Valid @RequestBody CategoryRequest request){
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(true,"Category found",categoryService.createCategory(request)));
     }
 
     @GetMapping
-    public ResponseEntity<List<Category>> getAllCategory(){
-        return ResponseEntity.ok(categoryService.getAllCategories());
+    public ResponseEntity<ApiResponse<List<CategoryResponse>>> getAllCategories(){
+        return ResponseEntity.ok(new ApiResponse<>(true,"Categorys found",categoryService.getAllCategories()));
     }
     @GetMapping("/{id}")
-    public ResponseEntity<Category> getCategoryById(@PathVariable Long id){
-        return ResponseEntity.ok(categoryService.findCategoryById(id));
+    public ResponseEntity<ApiResponse<CategoryResponse>> getCategoryById(@PathVariable Long id){
+        return ResponseEntity.ok(new ApiResponse<>(true,"Category found",categoryService.getCategoryById(id)));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<Category> updateCategory(@PathVariable Long id,@RequestBody Category category){
-        return ResponseEntity.status(HttpStatus.OK).body(categoryService.updateCategory(id,category));
+    public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(@PathVariable Long id,@Valid @RequestBody CategoryRequest request){
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(true,"Category found",categoryService.updateCategory(id, request)));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id){
