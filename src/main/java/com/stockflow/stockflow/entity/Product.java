@@ -1,13 +1,13 @@
 package com.stockflow.stockflow.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @NoArgsConstructor
@@ -28,4 +28,11 @@ public class Product {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id",nullable = false)
     private Category category;
+    @ManyToMany
+    @JoinTable(
+            name = "product_supplier",
+            joinColumns = @JoinColumn(name = "product_id"),          // 1. column for THIS entity
+            inverseJoinColumns = @JoinColumn(name = "supplier_id")    // 2. column for the OTHER one
+    )
+    private Set<Supplier> suppliers = new HashSet<>();
 }

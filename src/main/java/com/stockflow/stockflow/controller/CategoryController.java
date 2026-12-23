@@ -21,12 +21,12 @@ public class CategoryController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<CategoryResponse>> createCategory(@Valid @RequestBody CategoryRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(true,"Category found",categoryService.createCategory(request)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(true,"Category created",categoryService.createCategory(request)));
     }
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<CategoryResponse>>> getAllCategories(){
-        return ResponseEntity.ok(new ApiResponse<>(true,"Categorys found",categoryService.getAllCategories()));
+        return ResponseEntity.ok(new ApiResponse<>(true,"Categories found",categoryService.getAllCategories()));
     }
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<CategoryResponse>> getCategoryById(@PathVariable Long id){
@@ -34,7 +34,7 @@ public class CategoryController {
     }
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(@PathVariable Long id,@Valid @RequestBody CategoryRequest request){
-        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(true,"Category found",categoryService.updateCategory(id, request)));
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(true,"Category updated",categoryService.updateCategory(id, request)));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id){

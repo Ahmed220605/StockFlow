@@ -2,11 +2,14 @@ package com.stockflow.stockflow.service;
 
 import com.stockflow.stockflow.dto.ProductRequest;
 import com.stockflow.stockflow.dto.ProductResponse;
+import com.stockflow.stockflow.dto.SupplierResponse;
 import com.stockflow.stockflow.entity.Category;
 import com.stockflow.stockflow.entity.Product;
+import com.stockflow.stockflow.entity.Supplier;
 import com.stockflow.stockflow.exception.DuplicateResourceException;
 import com.stockflow.stockflow.exception.ResourceNotFoundException;
 import com.stockflow.stockflow.mapper.ProductMapper;
+import com.stockflow.stockflow.mapper.SupplierMapper;
 import com.stockflow.stockflow.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,9 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryService categoryService;
     private final ProductMapper productMapper;
+    private final SupplierService supplierService;
+    private final SupplierMapper supplierMapper;
+
 
     public ProductResponse createProduct(ProductRequest request){
         if(productRepository.existsBySku(request.getSku())){
@@ -60,5 +66,18 @@ public class ProductService {
     public void deleteProduct(Long id){
         Product delete = findProductById(id);
         productRepository.delete(delete);
+    }
+
+    public List<SupplierResponse> addSupplier(Long productId, Long supplierId) {
+        Product product = findProductById(productId);
+        Supplier supplier = supplierService.findSupplierById(supplierId);   // 1
+        product.getSuppliers().add(supplier);                  // 2
+        productRepository.save(product);                        // 3
+        return getSuppliers(productId);
+    }
+
+    public List<SupplierResponse> getSuppliers(Long productId) {
+        return findProductById(productId).getSuppliers().stream()
+                .map(supplierMapper::toResponse).toList();
     }
 }

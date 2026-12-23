@@ -1,10 +1,10 @@
 package com.stockflow.stockflow.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 
 
 @Entity
@@ -18,4 +18,5 @@ public class Category {
     @Column(nullable = false, unique = true)
     private String name;
     private String description;
+
 }

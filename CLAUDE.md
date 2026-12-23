@@ -47,6 +47,7 @@ The developer is learning Spring Boot and preparing for interviews. Claude acts 
 - `GET /api/products` has an N+1 query problem (LAZY category read in `ProductMapper.toResponse`) → fix with `JOIN FETCH` on Day 13.
 - Malformed JSON in a request body falls into the catch-all handler (500) → should be 400 (`HttpMessageNotReadableException`).
 - Deleting a category that still has products fails on the foreign key (500) → should be 409.
+- Deleting a supplier that is linked to a product should fail on the `product_supplier` foreign key (500, not tested yet) → should be 409. Same fix as for categories.
 
 ## Progress log
 - **Day 1** — Done. Project generated, MySQL connected, pushed to GitHub.
@@ -64,5 +65,11 @@ The developer is learning Spring Boot and preparing for interviews. Claude acts 
   - Two-method design in services: `findXById` returns the entity (for services), `getXById` returns the DTO (for controllers).
   - Mistakes made & learned from: entity inside a DTO; `@Max` on a String (checks value, not length); `@NotBlank` on non-String fields (use `@NotNull`); wrong `ErrorResponse` import; inverted guard clause in `updateProduct`; `existsByName` on update (clashes with itself); `existBy...` typo that stops startup; body status different from the real HTTP status.
   - Teaching note: small pieces with one file or method at a time work much better than a full step at once.
-  - **Left open:** Day 4 interview questions; optional `updateEntity` in both mappers.
-- **Day 5** — Next: Supplier Management.
+  - Interview questions answered: `@NotBlank` vs `@NotNull`, `existsBySku` vs `existsBySkuAndIdNot`, 400 vs 404 vs 409.
+  - **Left open:** the other Day 4 interview questions; optional `updateEntity` in both mappers.
+- **Day 5** — Code complete (2026-12-23). `Supplier` entity (unique `email`; `name` not unique), full CRUD at `/api/suppliers`, search with `GET /api/suppliers/search?name=` (`findByNameContainingIgnoreCase`), many-to-many `Product.suppliers` through join table `product_supplier`, `POST /api/products/{productId}/suppliers/{supplierId}` and `GET /api/products/{productId}/suppliers`, handler for a missing request parameter (400).
+  - Concepts covered: `@RequestParam` vs `@PathVariable`, derived query names, `@ManyToMany` + `@JoinTable`, `Set` vs `List`, objects passed by reference value, method overloading, why `ddl-auto=update` never removes old columns.
+  - Mistakes made & learned from: `existsByEmailAndNotID` (field comes before the condition); update without `save()` that still returned 200; duplicate check on the old email; passing a `void` call into `save(...)`; `boolean` return type on a `findBy...` method; `stream` without `()`; relationship added to `Category` instead of `Product`.
+  - Working note: Maven and IntelliJ share `target`, so don't run Maven while the app is running in IntelliJ. A false "cannot find symbol" is fixed with Build → Rebuild Project.
+  - **Left open:** Day 5 interview questions; no endpoint yet to unlink a supplier from a product.
+- **Day 6** — Next: Warehouse Management.
