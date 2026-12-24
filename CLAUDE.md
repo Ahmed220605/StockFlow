@@ -48,6 +48,7 @@ The developer is learning Spring Boot and preparing for interviews. Claude acts 
 - Malformed JSON in a request body falls into the catch-all handler (500) → should be 400 (`HttpMessageNotReadableException`).
 - Deleting a category that still has products fails on the foreign key (500) → should be 409.
 - Deleting a supplier that is linked to a product should fail on the `product_supplier` foreign key (500, not tested yet) → should be 409. Same fix as for categories.
+- Deleting a product or warehouse that has inventory records should fail on the foreign key the same way (500, not tested yet) → should be 409.
 
 ## Progress log
 - **Day 1** — Done. Project generated, MySQL connected, pushed to GitHub.
@@ -72,4 +73,9 @@ The developer is learning Spring Boot and preparing for interviews. Claude acts 
   - Mistakes made & learned from: `existsByEmailAndNotID` (field comes before the condition); update without `save()` that still returned 200; duplicate check on the old email; passing a `void` call into `save(...)`; `boolean` return type on a `findBy...` method; `stream` without `()`; relationship added to `Category` instead of `Product`.
   - Working note: Maven and IntelliJ share `target`, so don't run Maven while the app is running in IntelliJ. A false "cannot find symbol" is fixed with Build → Rebuild Project.
   - **Left open:** Day 5 interview questions; no endpoint yet to unlink a supplier from a product.
-- **Day 6** — Next: Warehouse Management.
+- **Day 6** — Code complete (2026-12-24). `Warehouse` entity (unique `name`) with full CRUD at `/api/warehouses`; `Inventory` entity (product + warehouse + quantity, unique pair `product_id, warehouse_id`), `POST /api/inventory` and `GET /api/inventory?productId=` (stock by warehouse).
+  - Concepts covered: link entity vs `@ManyToMany` when the link has its own data, `@UniqueConstraint` over two columns, derived queries through a relationship (`findByProductId`), `@PositiveOrZero`.
+  - Mistakes made & learned from: `@NotBlank` on numeric fields again (copied from an all-String DTO); `findBy...` returning one entity where many rows match; missing `@Valid` on PUT; missing `@Getter`/`@Setter` on a new entity.
+  - Developer now writes the standard CRUD pattern alone from a short spec, so only new concepts need small steps and snippets.
+  - **Left open:** `getStockByProduct` returns 200 with `[]` for an unknown product (should be 404); Day 6 interview questions.
+- **Day 7** — Next: Inventory Management (add / reduce / adjust stock, prevent negative stock, movement history).

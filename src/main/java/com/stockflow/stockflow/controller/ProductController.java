@@ -50,7 +50,7 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(true,"Supplier added to product",productService.addSupplier(productId,supplierId)));
     }
     @GetMapping("/{productId}/suppliers")
-    public ResponseEntity<ApiResponse<List<SupplierResponse>>> getAllProducts(@PathVariable Long productId){
+    public ResponseEntity<ApiResponse<List<SupplierResponse>>> getProductSuppliers(@PathVariable Long productId){
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(true,"Suppliers found",productService.getSuppliers(productId)));
     }
 }
